@@ -154,8 +154,7 @@ export function ZoomFigure({
   return (
     <figure className={`group ${className}`}>
       <div
-        className="relative cursor-zoom-in overflow-hidden rounded-lg border bg-[#F8F8FA]"
-        style={{ borderColor: tokens.cardBorder }}
+        className="relative cursor-zoom-in overflow-hidden rounded-lg border bg-[#F8F8FA] dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800"
         onClick={() => onZoom({ src, alt, caption })}
       >
         <img
@@ -171,8 +170,7 @@ export function ZoomFigure({
       </div>
       {caption && (
         <figcaption
-          className="text-center text-xs mt-2.5 leading-relaxed"
-          style={{ color: tokens.mutedInk }}
+          className="text-center text-xs mt-2.5 leading-relaxed text-neutral-500 dark:text-neutral-400"
         >
           {caption}
         </figcaption>
@@ -197,27 +195,21 @@ export function ChallengeCard({
 }) {
   return (
     <div
-      className="p-7 rounded-2xl flex flex-col gap-4"
-      style={{
-        background: tokens.cardSurface,
-        border: `1px solid ${tokens.cardBorder}`,
-      }}
+      className="p-7 rounded-2xl flex flex-col gap-4 bg-[#F8F8FA] dark:bg-neutral-900/60 border border-[#E4E4E7] dark:border-neutral-800"
     >
       <span
         className="inline-block text-xs font-bold tracking-[0.14em] uppercase"
-        style={{ color: accentColor ?? tokens.mutedInk }}
+        style={{ color: accentColor ?? "#71717A" }}
       >
         {number}
       </span>
       <h3
-        className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em]"
-        style={{ color: tokens.ink }}
+        className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em] text-neutral-900 dark:text-neutral-100"
       >
         {title}
       </h3>
       <p
-        className="text-[16px] leading-[1.65] font-normal"
-        style={{ color: tokens.bodyInk }}
+        className="text-[16px] leading-[1.65] font-normal text-neutral-600 dark:text-neutral-300"
       >
         {body}
       </p>
@@ -236,21 +228,20 @@ export function MetricStrip({
   accentColor?: string;
 }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#E4E4E7] rounded-xl overflow-hidden border border-[#E4E4E7]">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#E4E4E7] dark:bg-neutral-800 rounded-xl overflow-hidden border border-[#E4E4E7] dark:border-neutral-800">
       {metrics.map((m, i) => (
         <div
           key={i}
-          className="bg-white px-6 py-7 flex flex-col gap-1.5"
+          className="bg-white dark:bg-neutral-900 px-6 py-7 flex flex-col gap-1.5"
         >
           <span
-            className="text-[32px] font-semibold leading-none tracking-[-0.025em]"
-            style={{ color: accentColor ?? tokens.ink }}
+            className="text-[32px] font-semibold leading-none tracking-[-0.025em] text-neutral-900 dark:text-neutral-100"
+            style={accentColor ? { color: accentColor } : undefined}
           >
             {m.value}
           </span>
           <span
-            className="text-[13px] font-normal leading-snug"
-            style={{ color: tokens.mutedInk }}
+            className="text-[13px] font-normal leading-snug text-neutral-500 dark:text-neutral-400"
           >
             {m.label}
           </span>
@@ -273,14 +264,12 @@ export function MetaGrid({
       {items.map((item, i) => (
         <div key={i} className="flex flex-col gap-1">
           <span
-            className="text-[11px] font-semibold uppercase tracking-[0.08em]"
-            style={{ color: tokens.mutedInk }}
+            className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400"
           >
             {item.key}
           </span>
           <span
-            className="text-[14px] font-medium leading-snug"
-            style={{ color: tokens.ink }}
+            className="text-[14px] font-medium leading-snug text-neutral-900 dark:text-neutral-100"
           >
             {item.value}
           </span>
@@ -309,24 +298,22 @@ export function SectionHeader({
       {eyebrow && (
         <span
           className="text-[12px] font-semibold uppercase tracking-[0.14em]"
-          style={{ color: accentColor ?? tokens.mutedInk }}
+          style={{ color: accentColor ?? "#71717A" }}
         >
           {eyebrow}
         </span>
       )}
       <h2
-        className="font-semibold leading-[1.2] tracking-[-0.02em]"
+        className="font-semibold leading-[1.2] tracking-[-0.02em] text-neutral-900 dark:text-neutral-100"
         style={{
           fontSize: "clamp(1.75rem, 2.5vw, 2.25rem)",
-          color: tokens.ink,
         }}
       >
         {heading}
       </h2>
       {lead && (
         <p
-          className="text-[16px] leading-[1.65] font-normal mt-1"
-          style={{ color: tokens.bodyInk, maxWidth: "65ch" }}
+          className="text-[16px] leading-[1.65] font-normal mt-1 text-neutral-600 dark:text-neutral-300 max-w-[65ch]"
         >
           {lead}
         </p>
@@ -358,8 +345,21 @@ export function EditorialShell({
   const [progress, setProgress] = useState(0);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
-  // ── Theme toggle (scoped to case study so it doesn't affect main website) ──
-  const [isDark, setIsDark] = useState(false);
+  // ── Theme state (matches site theme and dynamically syncs html.dark) ──
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof document !== "undefined") {
+      return document.documentElement.classList.contains("dark");
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [isDark]);
 
   useEffect(() => {
     // When unmounting (navigating back to home/work), restore dark mode for the rest of the website
@@ -385,7 +385,6 @@ export function EditorialShell({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Expose zoom handler via context (simple prop-drilling for now — children receive via cloneElement isn't needed since PaperView gets onZoomImage directly)
   return (
     <div
       className={`min-h-screen font-sans antialiased transition-colors ${
@@ -398,13 +397,7 @@ export function EditorialShell({
     >
       {/* ── STICKY NAV ── */}
       <header
-        className="sticky top-0 z-50 border-b transition-colors"
-        style={{
-          background: isDark ? "rgba(9,9,11,0.92)" : "rgba(255,255,255,0.90)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          borderColor: isDark ? "#27272A" : tokens.cardBorder,
-        }}
+        className="sticky top-0 z-50 border-b transition-colors bg-white/90 dark:bg-[#09090B]/90 backdrop-blur-md border-neutral-200 dark:border-neutral-800"
       >
         <div
           className="max-w-7xl mx-auto px-6 md:px-12 h-[72px] flex items-center justify-between"
@@ -412,10 +405,7 @@ export function EditorialShell({
           {/* Back link */}
           <Link
             to="/"
-            className="group inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.08em] transition-colors"
-            style={{ color: tokens.mutedInk }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = tokens.ink)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = tokens.mutedInk)}
+            className="group inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             Home
@@ -427,8 +417,7 @@ export function EditorialShell({
             <button
               onClick={() => setIsDark((d) => !d)}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              className="p-2 rounded-full transition-colors hover:bg-gray-100"
-              style={{ color: tokens.mutedInk }}
+              className="p-2 rounded-full transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -436,7 +425,7 @@ export function EditorialShell({
         </div>
 
         {/* Reading progress bar */}
-        <div className="h-[1.5px] w-full" style={{ background: tokens.cardBorder }}>
+        <div className="h-[1.5px] w-full bg-neutral-200 dark:bg-neutral-800">
           <div
             className="h-full transition-all duration-150 ease-out"
             style={{
