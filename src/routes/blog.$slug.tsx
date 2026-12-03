@@ -1,13 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { EditorialShell } from "@/components/case-study/EditorialCaseStudy";
 import { BlogCover } from "@/components/blog/BlogCover";
 import {
   fetchMediumPostBySlug,
   type BlogPost,
   type BlogPreviewBlock,
 } from "@/lib/medium.functions";
-import { EMAIL } from "@/data/portfolio-data";
+import { MEDIUM } from "@/data/portfolio-data";
 
 interface BlogPostDetailData {
   post: BlogPost;
@@ -47,44 +47,34 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   component: BlogPostPreviewPage,
   notFoundComponent: () => (
-    <div className="dark min-h-dvh bg-[#09090B] text-[#F4F4F2] flex items-center justify-center px-6">
-      <div className="text-center max-w-md">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground mb-3">
+    <EditorialShell>
+      <div className="max-w-3xl mx-auto px-6 py-28 text-center">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400 mb-3">
           404
         </p>
-        <h1 className="text-2xl font-medium tracking-tight mb-4">Essay not found</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 mb-6">
+          Essay not found
+        </h1>
         <Link
           to="/blog"
-          className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white underline underline-offset-4"
         >
-          ← Back to Writing
+          ← Back to all essays
         </Link>
       </div>
-    </div>
+    </EditorialShell>
   ),
 });
 
 function BlogPostPreviewPage() {
   const { post, related } = Route.useLoaderData() as BlogPostDetailData;
 
-  useEffect(() => {
-    document.documentElement.classList.add("dark");
-  }, []);
-
   return (
-    <div className="dark relative min-h-dvh w-full overflow-x-hidden bg-[#09090B] text-[#F4F4F2] font-sans antialiased selection:bg-foreground/20">
-      {/* Subtle Ambient Backdrop matching Hero */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#09090B]">
-        <div className="absolute inset-0 bg-[#09090B]/88 z-10 backdrop-blur-[8px]" />
-        <img
-          src={`https://wsrv.nl/?url=${encodeURIComponent(post.coverImg)}&w=1200&h=800&fit=cover&output=jpg`}
-          alt=""
-          loading="eager"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover opacity-20 grayscale contrast-125 scale-105"
-        />
-      </div>
-
+    <EditorialShell
+      footerHeadline="Read all stories directly on Medium."
+      footerCTA={{ label: "medium.com/@ecapsdesign", href: MEDIUM }}
+      footerLinks={[{ label: "All Essays", href: "/blog" }]}
+    >
       {/* Official Medium RSS clientViewed pixel when available */}
       {post.statPixelUrl && (
         <img
@@ -97,169 +87,156 @@ function BlogPostPreviewPage() {
         />
       )}
 
-      <article className="relative z-10 w-full min-h-dvh flex flex-col lg:block px-6 py-12 lg:p-0">
-        {/* Left Fixed Column (35% Width — identical to Hero) */}
-        <aside className="lg:fixed lg:inset-y-12 lg:left-0 lg:w-[35%] lg:pl-12 lg:pr-6 flex flex-col justify-between z-20 pointer-events-auto mb-12 lg:mb-0">
-          <div>
-            <Link to="/" className="inline-block group">
-              <span className="text-[clamp(1.25rem,2vw,1.75rem)] font-medium tracking-[-0.04em] text-foreground leading-none group-hover:opacity-80 transition-opacity">
-                Pradyumna Srivastava
-              </span>
-            </Link>
-            <p className="text-[clamp(0.875rem,1.2vw,1rem)] tracking-tight text-muted-foreground font-normal mt-2 leading-none">
-              {post.publication} · {post.date}
-            </p>
-          </div>
+      <article className="max-w-4xl mx-auto px-6 md:px-12 pt-12 pb-24 text-[18px] leading-[1.8] text-neutral-800 dark:text-neutral-300 font-sans antialiased">
+        {/* Back to Blog */}
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <Link
+            to="/blog"
+            className="group inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+            All Essays
+          </Link>
 
-          <div>
-            <p className="text-[clamp(0.875rem,1vw,1rem)] tracking-tight text-muted-foreground font-normal leading-relaxed antialiased">
-              Opening preview ({post.readMin} min total read). Continue on Medium so your reading time and claps count directly toward the story.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-6 lg:gap-8 pt-6 pb-4 lg:pt-8 lg:pb-8 font-sans font-light tracking-tight text-[clamp(0.75rem,0.8vw,0.875rem)]">
-              <Link
-                to="/blog"
-                className="group relative flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-300 py-2"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-500 ease-out group-hover:-translate-x-1" />
-                <span>All Essays</span>
-                <span className="absolute left-0 bottom-1 w-0 h-[1px] bg-foreground transition-all duration-500 ease-out group-hover:w-full" />
-              </Link>
-
-              <a
-                href={post.link}
-                target="_blank"
-                rel="noopener"
-                className="group relative flex items-center gap-2 text-foreground transition-colors duration-300 py-2"
-              >
-                <span>Read on Medium</span>
-                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span className="absolute left-0 bottom-1 w-full h-[1px] bg-foreground/60 group-hover:bg-foreground transition-colors duration-300" />
-              </a>
-
-              <a
-                href={`mailto:${EMAIL}`}
-                className="group relative flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-300 py-2"
-              >
-                <span>Get in touch</span>
-                <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/60 group-hover:bg-foreground animate-pulse transition-colors duration-300" />
-                <span className="absolute left-0 bottom-1 w-0 h-[1px] bg-foreground transition-all duration-500 ease-out group-hover:w-full" />
-              </a>
-            </div>
-
-            <div className="hidden lg:flex items-center justify-between text-xs font-mono uppercase tracking-[0.16em] text-muted-foreground/70 border-t border-border pt-6 mt-2">
-              <span>{post.readMin} min read</span>
-              <span>{post.views ? `${post.views} Views` : post.publication}</span>
-            </div>
-          </div>
-        </aside>
-
-        {/* Right Reading Column (60% Width) */}
-        <div className="lg:ml-[40%] lg:w-[60%] lg:pl-4 lg:pr-12 xl:pr-24 lg:py-16 z-10">
-          <div className="max-w-2xl">
-            <h1 className="animate-entrance-glass text-[clamp(2rem,4vw,3.5rem)] font-medium tracking-[-0.035em] leading-[1.06] text-foreground mb-10">
-              {post.title}
-            </h1>
-
-            <div className="mb-10 overflow-hidden rounded-lg border border-border/50 bg-[#121215] aspect-[16/9]">
-              <BlogCover
-                src={post.coverImg}
-                alt={post.title}
-                width={1200}
-                height={675}
-                priority
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="relative">
-              <div className="space-y-6 text-[17px] leading-[1.85] text-foreground/80 font-normal">
-                {post.previewBlocks.map((block: BlogPreviewBlock, idx: number) => {
-                  if (block.type === "heading") {
-                    return (
-                      <h2
-                        key={idx}
-                        className="text-xl font-medium text-foreground tracking-tight pt-3"
-                      >
-                        {block.text}
-                      </h2>
-                    );
-                  }
-                  if (block.type === "quote") {
-                    return (
-                      <blockquote
-                        key={idx}
-                        className="pl-5 border-l border-border italic text-foreground/90 leading-relaxed my-7"
-                      >
-                        "{block.text}"
-                      </blockquote>
-                    );
-                  }
-                  if (block.type === "list") {
-                    return (
-                      <ul key={idx} className="list-disc pl-5 space-y-2 text-muted-foreground">
-                        {block.items.map((item: string, j: number) => (
-                          <li key={j}>{item}</li>
-                        ))}
-                      </ul>
-                    );
-                  }
-                  return <p key={idx}>{block.text}</p>;
-                })}
-              </div>
-
-              <div
-                aria-hidden="true"
-                className="pointer-events-none h-24 -mt-20 relative z-10 bg-gradient-to-t from-[#09090B] via-[#09090B]/85 to-transparent"
-              />
-            </div>
-
-            {/* Minimal Medium Handoff */}
-            <div className="relative z-20 pt-8 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-              <span className="text-sm text-muted-foreground">
-                ~{post.remainingMin} min remaining on Medium
-              </span>
-
-              <a
-                href={post.link}
-                target="_blank"
-                rel="noopener"
-                className="group relative inline-flex items-center gap-2 text-sm font-medium tracking-tight text-foreground py-1.5"
-              >
-                <span>Continue reading on Medium</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span className="absolute left-0 bottom-0 w-full h-[1px] bg-foreground/50 group-hover:bg-foreground transition-colors" />
-              </a>
-            </div>
-
-            {/* Further Reading (Hero Ghost Typography Style) */}
-            {related.length > 0 && (
-              <div className="mt-20 pt-10 border-t border-border/70">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-6">
-                  More Essays
-                </p>
-                <div className="flex flex-col gap-5 group/more">
-                  {related.map((r: BlogPost) => (
-                    <Link
-                      key={r.slug}
-                      to="/blog/$slug"
-                      params={{ slug: r.slug }}
-                      className="group/m flex items-baseline justify-between gap-6 transition-opacity duration-500 lg:group-hover/more:opacity-25 hover:!opacity-100"
-                    >
-                      <span className="text-xl md:text-2xl font-medium tracking-[-0.025em] text-ghost group-hover/m:text-foreground transition-colors duration-300">
-                        {r.title}
-                      </span>
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                        {r.readMin}m
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <a
+            href={post.link}
+            target="_blank"
+            rel="noopener"
+            className="group inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+          >
+            Original on Medium
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </div>
+
+        {/* ── HEADER (matches PaperView) ── */}
+        <header className="mb-10">
+          <h1 className="text-[36px] sm:text-[44px] md:text-[50px] leading-[1.15] font-bold text-neutral-900 dark:text-neutral-100 mb-6 tracking-tight">
+            {post.title}
+          </h1>
+
+          <div className="flex items-center gap-3 border-y border-neutral-200 dark:border-neutral-800 py-4 text-sm text-neutral-500 dark:text-neutral-400">
+            <div className="w-9 h-9 rounded-full bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-100 flex items-center justify-center font-bold text-xs shrink-0 border border-transparent dark:border-neutral-700">
+              PS
+            </div>
+            <div>
+              <div className="font-medium text-neutral-900 dark:text-neutral-100">
+                Pradyumna Srivastava
+              </div>
+              <div className="text-xs mt-0.5">
+                Published in {post.publication} · {post.readMin} min read · {post.date}
+                {post.views ? ` · ${post.views} Views` : ""}
+                {post.reads ? ` · ${post.reads} Reads` : ""}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* ── COVER FIGURE ── */}
+        <figure className="my-10">
+          <div className="overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 aspect-[16/9]">
+            <BlogCover
+              src={post.coverImg}
+              alt={post.title}
+              width={1200}
+              height={675}
+              priority
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </figure>
+
+        {/* ── ARTICLE PREVIEW BODY ── */}
+        <div className="relative">
+          <div className="space-y-5">
+            {post.previewBlocks.map((block: BlogPreviewBlock, idx: number) => {
+              if (block.type === "heading") {
+                return (
+                  <h2
+                    key={idx}
+                    className="text-[24px] font-bold text-neutral-900 dark:text-neutral-100 pt-4 tracking-tight leading-tight"
+                  >
+                    {block.text}
+                  </h2>
+                );
+              }
+              if (block.type === "quote") {
+                return (
+                  <blockquote
+                    key={idx}
+                    className="pl-5 border-l-2 border-neutral-900 dark:border-neutral-600 text-[20px] italic text-neutral-600 dark:text-neutral-300 leading-[1.5] my-6"
+                  >
+                    "{block.text}"
+                  </blockquote>
+                );
+              }
+              if (block.type === "list") {
+                return (
+                  <ul key={idx} className="list-disc pl-6 space-y-2 text-neutral-700 dark:text-neutral-300">
+                    {block.items.map((item: string, j: number) => (
+                      <li key={j}>{item}</li>
+                    ))}
+                  </ul>
+                );
+              }
+              return <p key={idx}>{block.text}</p>;
+            })}
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none h-24 -mt-20 relative z-10 bg-gradient-to-t from-white dark:from-[#09090B] via-white/80 dark:via-[#09090B]/80 to-transparent"
+          />
+        </div>
+
+        {/* ── CONTINUE ON MEDIUM HANDOFF ── */}
+        <div className="relative z-20 mt-4 p-6 md:p-8 bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <h3 className="text-[20px] font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+              Continue reading on Medium
+            </h3>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+              Finish the remaining ~{post.remainingMin} min directly on Medium so your reading time and claps count toward the story.
+            </p>
+          </div>
+
+          <a
+            href={post.link}
+            target="_blank"
+            rel="noopener"
+            className="group shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            Read Full Story
+            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+        </div>
+
+        {/* ── MORE ESSAYS ── */}
+        {related.length > 0 && (
+          <section className="mt-16 pt-10 border-t border-neutral-200 dark:border-neutral-800">
+            <h3 className="text-[18px] font-bold text-neutral-900 dark:text-neutral-100 mb-4 tracking-tight">
+              More from Medium
+            </h3>
+            <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+              {related.map((r: BlogPost) => (
+                <Link
+                  key={r.slug}
+                  to="/blog/$slug"
+                  params={{ slug: r.slug }}
+                  className="group py-4 flex items-baseline justify-between gap-4"
+                >
+                  <span className="text-base font-medium text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white group-hover:underline underline-offset-4">
+                    {r.title}
+                  </span>
+                  <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
+                    {r.readMin} min · {r.date}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </article>
-    </div>
+    </EditorialShell>
   );
 }
