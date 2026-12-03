@@ -14,6 +14,8 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CreativesRouteImport } from './routes/creatives'
 import { Route as DirRouteImport } from './routes/dir'
 import { Route as WorkRouteImport } from './routes/work'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CaseStudySlugRouteImport } from './routes/case-study.$slug'
 import { Route as DirSlugRouteImport } from './routes/dir.$slug'
 
@@ -42,6 +44,16 @@ const WorkRoute = WorkRouteImport.update({
   path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseStudySlugRoute = CaseStudySlugRouteImport.update({
   id: '/case-study/$slug',
   path: '/case-study/$slug',
@@ -59,8 +71,10 @@ export interface FileRoutesByFullPath {
   '/creatives': typeof CreativesRoute
   '/dir': typeof DirRouteWithChildren
   '/work': typeof WorkRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/case-study/$slug': typeof CaseStudySlugRoute
   '/dir/$slug': typeof DirSlugRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +82,10 @@ export interface FileRoutesByTo {
   '/creatives': typeof CreativesRoute
   '/dir': typeof DirRouteWithChildren
   '/work': typeof WorkRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/case-study/$slug': typeof CaseStudySlugRoute
   '/dir/$slug': typeof DirSlugRoute
+  '/blog': typeof BlogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +94,10 @@ export interface FileRoutesById {
   '/creatives': typeof CreativesRoute
   '/dir': typeof DirRouteWithChildren
   '/work': typeof WorkRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/case-study/$slug': typeof CaseStudySlugRoute
   '/dir/$slug': typeof DirSlugRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,8 +107,10 @@ export interface FileRouteTypes {
     | '/creatives'
     | '/dir'
     | '/work'
+    | '/blog/$slug'
     | '/case-study/$slug'
     | '/dir/$slug'
+    | '/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,8 +118,10 @@ export interface FileRouteTypes {
     | '/creatives'
     | '/dir'
     | '/work'
+    | '/blog/$slug'
     | '/case-study/$slug'
     | '/dir/$slug'
+    | '/blog'
   id:
     | '__root__'
     | '/'
@@ -107,8 +129,10 @@ export interface FileRouteTypes {
     | '/creatives'
     | '/dir'
     | '/work'
+    | '/blog/$slug'
     | '/case-study/$slug'
     | '/dir/$slug'
+    | '/blog/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,7 +141,9 @@ export interface RootRouteChildren {
   CreativesRoute: typeof CreativesRoute
   DirRoute: typeof DirRouteWithChildren
   WorkRoute: typeof WorkRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   CaseStudySlugRoute: typeof CaseStudySlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -157,6 +183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case-study/$slug': {
       id: '/case-study/$slug'
       path: '/case-study/$slug'
@@ -190,7 +230,9 @@ const rootRouteChildren: RootRouteChildren = {
   CreativesRoute: CreativesRoute,
   DirRoute: DirRouteWithChildren,
   WorkRoute: WorkRoute,
+  BlogSlugRoute: BlogSlugRoute,
   CaseStudySlugRoute: CaseStudySlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

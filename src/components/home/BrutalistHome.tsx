@@ -90,6 +90,15 @@ export function BrutalistHome() {
                 <span className="absolute left-0 bottom-1 w-0 h-[1px] bg-foreground transition-all duration-500 ease-out group-hover:w-full" />
               </a>
               
+              <Link
+                to="/blog"
+                className="group relative flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-300 py-2"
+              >
+                <span>Blog</span>
+                <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-2 translate-y-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-500 ease-out" />
+                <span className="absolute left-0 bottom-1 w-0 h-[1px] bg-foreground transition-all duration-500 ease-out group-hover:w-full" />
+              </Link>
+
               <a 
                 href={`mailto:${EMAIL}`} 
                 className="group relative flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-300 py-2"

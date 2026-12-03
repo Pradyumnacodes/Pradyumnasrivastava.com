@@ -21,7 +21,14 @@ export function NavHeader() {
         <div className="w-px h-4 bg-border" />
 
         {/* Action Shortcuts */}
-        <nav className="flex items-center gap-8 md:gap-10 font-mono text-[11px] uppercase tracking-[0.2em]">
+        <nav className="flex items-center gap-6 md:gap-10 font-mono text-[11px] uppercase tracking-[0.2em]">
+          <Link
+            to="/blog"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+            activeProps={{ className: "text-foreground" }}
+          >
+            Blog
+          </Link>
           <a
             href={RESUME_URL}
             target="_blank"
